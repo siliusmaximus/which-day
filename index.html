@@ -108,7 +108,7 @@ fieldset{border:0;padding:0;margin:0}
           <fieldset><legend>Birthday (optional)</legend><div class="two"><select id="bm" class="bm" aria-label="Birthday month"></select><select id="bd" class="bd" aria-label="Birthday day"></select></div><p class="small" style="margin:6px 0 0">Everyone with the link can see it.</p></fieldset>
           <!-- Inside joke: no script reads these two boxes, they are only emptied. Keep it that way: real answers unlock accounts. -->
           <div><label for="maiden">Mother's maiden name (optional)</label><input id="maiden" maxlength="40" autocomplete="off"></div>
-          <div><label for="pet">First pet (optional)</label><input id="pet" maxlength="40" autocomplete="off"><p class="small" style="margin:6px 0 0">These two are a joke. What you type in them isn't saved or sent.</p></div>
+          <div><label for="pet">First pet (optional)</label><input id="pet" maxlength="40" autocomplete="off"></div>
           <p id="jerr" role="alert" hidden></p><button class="go">Continue</button></form>
         <div id="clash" hidden><p id="ctext"></p><button id="cyes"></button></div>
         <div id="known" hidden><p class="small">Been here before? Tap your name.</p><div class="row" id="klist"></div></div>
@@ -141,7 +141,7 @@ fieldset{border:0;padding:0;margin:0}
 {
 const $=i=>document.getElementById(i);
 // Browsers can keep an old copy of this page. Raise V with every release: older copies then reload once.
-const V='3';
+const V='4';
 async function fresh(){try{
   const v=(await(await fetch(location.pathname,{cache:'no-cache'})).text()).match(/const V='(\d+)'/)?.[1];
   if(v&&+v>+V&&sessionStorage.getItem('wd-v')!==v&&!$('name').value&&!$('title').value){sessionStorage.setItem('wd-v',v);location.reload()}
