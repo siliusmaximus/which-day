@@ -105,6 +105,9 @@ fieldset{border:0;padding:0;margin:0}
       <div id="join"><h2>Join in</h2>
         <form id="jform" autocomplete="off"><div><label for="name">Name</label><input id="name" maxlength="30" required placeholder="Your name"></div>
           <fieldset><legend>Birthday (optional)</legend><div class="two"><select id="bm" class="bm" aria-label="Birthday month"></select><select id="bd" class="bd" aria-label="Birthday day"></select></div><p class="small" style="margin:6px 0 0">Everyone with the link can see it.</p></fieldset>
+          <!-- Inside joke: no script reads these two boxes, they are only emptied. Keep it that way: real answers unlock accounts. -->
+          <div><label for="maiden">Mother's maiden name (optional)</label><input id="maiden" maxlength="40" autocomplete="off"></div>
+          <div><label for="pet">First pet (optional)</label><input id="pet" maxlength="40" autocomplete="off"><p class="small" style="margin:6px 0 0">These two are a joke. What you type in them isn't saved or sent.</p></div>
           <p id="jerr" role="alert" hidden></p><button class="go">Continue</button></form>
         <div id="clash" hidden><p id="ctext"></p><button id="cyes"></button></div>
         <div id="known" hidden><p class="small">Been here before? Tap your name.</p><div class="row" id="klist"></div></div>
@@ -257,7 +260,7 @@ function remember(){const r=store.get('wd-events',[]).filter(x=>x.id!==id);r.uns
 function route(){
   flush();clearTimeout(pollT);
   id=location.hash.slice(1)||null;ev=null;me=null;raw='';undo=[];off=new Set();all=false;
-  $('home').hidden=!!id;$('event').hidden=true;$('new').hidden=!id;$('linkbox').hidden=true;$('name').value=$('bm').value=$('bd').value='';$('jerr').hidden=true;$('clash').hidden=true;say('');
+  $('home').hidden=!!id;$('event').hidden=true;$('new').hidden=!id;$('linkbox').hidden=true;$('maiden').value=$('pet').value=$('name').value=$('bm').value=$('bd').value='';$('jerr').hidden=true;$('clash').hidden=true;say('');
   document.title='Which day';
   if(!window.NostrTools){$('home').hidden=true;return say("The page didn't load fully. Check your connection and reload.")}
   if(!id){const r=store.get('wd-events',[]);$('recent').hidden=!r.length;$('rlist').replaceChildren(...r.map(x=>el('a',{href:'#'+x.id,textContent:x.title})));return}
@@ -337,7 +340,7 @@ $('unlock').onclick=()=>final(null);
 $('more').onclick=()=>{all=!all;render()};
 
 /* ---------- who am I ---------- */
-function be(k){flush();me=k;undo=[];store.set('wd-me-'+id,k);$('clash').hidden=true;$('save').textContent='';showB(people().find(p=>p.k===k)?.bday);render()}
+function be(k){$('maiden').value=$('pet').value='';flush();me=k;undo=[];store.set('wd-me-'+id,k);$('clash').hidden=true;$('save').textContent='';showB(people().find(p=>p.k===k)?.bday);render()}
 $('jform').onsubmit=async e=>{
   e.preventDefault();const name=$('name').value.trim().replace(/\s+/g,' ');if(!name)return;const k=keyOf(name),bday=readB('bm','bd');
   $('jerr').textContent='Pick both a month and a day, or leave both empty.';$('jerr').hidden=bday!==undefined;if(bday===undefined)return;
