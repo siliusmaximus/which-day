@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which day</title>
+<meta name="description" content="See which day all your friends are free. No login, just your name.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a1230);--ink:light-dark(#23102b,#fff3d6);--card:light-dark(#fff,#3b1d43);--soft:light-dark(#f4eef5,#4c2b55);--line:light-dark(#8d7a94,#a48bab);--dim:light-dark(#66536d,#d2bdd8);
+--yes:light-dark(#ff5c8a,#ff7fa3);--maybe:light-dark(#c9d4ff,#8fa3f5);--no:light-dark(#5b4a62,#1c0a21);--onno:#fff;--dark:#23102b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Gabarito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1160px;margin:auto;padding:18px max(16px,3vw)}
+header{display:flex;justify-content:space-between;align-items:center}
+header a{color:inherit;font-weight:800;font-size:22px;text-decoration:none;padding:8px 0}
+h1{font-size:clamp(32px,5.5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800;overflow-wrap:anywhere;text-wrap:balance}
+h2{font-size:23px;line-height:1.15;margin:0 0 12px}
+p{margin:0 0 14px}
+button,input,select,.btn{font:inherit;color:inherit;min-height:44px;border-radius:10px}
+button,.btn{cursor:pointer;border:2px solid var(--line);background:transparent;padding:7px 15px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.go{background:var(--yes);color:var(--dark);border-color:var(--yes);font-weight:800}
+:focus-visible{outline:3px solid light-dark(#3451e0,#fff);outline-offset:2px}
+input,select{width:100%;background:var(--card);border:2px solid var(--line);padding:8px 12px}
+label,legend{font-weight:600;display:block;margin-bottom:5px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:15px;color:var(--dim)}
+#home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start;padding-top:4vw}
+#home form{display:grid;gap:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#err,#jerr{color:light-dark(#b00034,#ffb3c6);font-weight:600;margin:0}
+#recent a{display:block;color:inherit;font-weight:600;padding:9px 0;overflow-wrap:anywhere}
+#top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:20px}
+#top>div:first-child{flex:1 1 340px}#top p{margin:0}
+#final{background:var(--yes);color:var(--dark);border-radius:18px;padding:16px 22px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-weight:800;font-size:21px}
+#final button,#final a{border-color:var(--dark);font-size:16px}
+#cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+#join form{display:grid;gap:14px;max-width:460px}
+#known{margin-top:18px}
+#clash{margin-top:14px}
+#mehead{margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+#mehead h2{overflow-wrap:anywhere}
+#brush{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+#brush button{border-color:transparent;padding:7px 4px}
+[data-v=y]{background:var(--yes)!important;color:var(--dark)!important}
+[data-v=m]{background:var(--maybe)!important;color:var(--dark)!important}
+[data-v=n]{background:var(--no)!important;color:var(--onno)!important}
+#brush button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#fill{margin:14px 0 6px}#fill button{padding:4px 12px;font-size:15px}
+#save{min-height:22px;margin:0}
+.month h3{margin:18px 0 8px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd{text-align:center;font-size:14px;color:var(--dim)}
+.day{border-radius:10px;background:var(--soft);min-height:64px;display:flex;flex-direction:column;overflow:hidden}
+.day>b{padding:5px 0 0;text-align:center;line-height:1.1}
+.day.past{opacity:.4}
+.slot{flex:1;border:0;border-radius:0;background:transparent;padding:2px;display:flex;flex-direction:column;gap:1px;line-height:1.1;user-select:none;min-height:44px}
+.slot b{font-size:18px;white-space:nowrap}.slot span{font-size:13px;font-weight:600}
+.slot:focus-visible{outline-offset:-3px}
+.slot:disabled{cursor:default}
+.half .slot+.slot{border-top:2px solid var(--card)}
+#who button{padding:4px 12px;font-size:15px}
+#who{margin-bottom:20px}
+#best{list-style:none;margin:0;padding:0}
+#best li{padding:13px 0;border-top:2px solid var(--soft)}
+#best .h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800;font-size:18px}
+#best .h button{padding:2px 12px;font-size:15px;flex:none}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft);margin:4px 0 8px}
+#best p{margin:2px 0;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:800px){#home,#cols{grid-template-columns:minmax(0,1fr)}#home{padding-top:8px}}
+@media(max-width:480px){.card{padding:16px 12px}.grid{gap:3px}.slot span{font-size:13px}}
+</style>
+</head>
+<body>
+<header><a href="#">Which day</a><a id="new" class="btn" href="#" style="font-size:16px" hidden>New event</a></header>
+<main>
+<p id="msg" class="card" role="status" hidden></p>
+
+<section id="home" hidden>
+  <div><h1>Find the day everyone is free</h1>
+    <p>Make an event, send the link to your friends, and they tap the days they can do. They only need to type their name.</p>
+    <div id="recent" hidden><h2>Your events on this device</h2><div id="rlist"></div></div>
+  </div>
+  <form id="make" class="card" autocomplete="off">
+    <div><label for="title">What are you planning?</label><input id="title" maxlength="80" required placeholder="Dinner in Shibuya"></div>
+    <fieldset><legend>Which dates?</legend><div class="row" id="spans" style="margin-bottom:12px"><button type="button" data-n="14">Next 2 weeks</button><button type="button" data-n="28">Next 4 weeks</button><button type="button" data-n="56">Next 8 weeks</button></div>
+      <div class="two"><div><label for="from">From</label><input id="from" type="date" required></div><div><label for="to">To</label><input id="to" type="date" required></div></div></fieldset>
+    <fieldset><legend>What do friends answer for?</legend><div class="row" id="modes"><button type="button" data-m="day" aria-pressed="true">Whole days</button><button type="button" data-m="half" aria-pressed="false">Daytime and evening</button></div></fieldset>
+    <p id="err" role="alert" hidden></p>
+    <button class="go">Create event</button>
+  </form>
+</section>
+
+<section id="event" hidden>
+  <div id="top"><div><h1 id="etitle"></h1><p id="edates"></p></div><button id="copy" class="go" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">Copy link for friends</button></div>
+  <div id="linkbox" style="margin-bottom:16px" hidden><label for="link">Copy this link</label><input id="link" readonly></div>
+  <div id="final" hidden><span id="ftext"></span><span class="row"><a id="gcal" class="btn" target="_blank" rel="noopener">Add to Google Calendar</a><button id="unlock">Change</button></span></div>
+  <div id="cols">
+    <div class="card">
+      <div id="join"><h2>Join in</h2>
+        <form id="jform" autocomplete="off"><div><label for="name">Name</label><input id="name" maxlength="30" required placeholder="Your name"></div>
+          <fieldset><legend>Birthday (optional)</legend><div class="two"><select id="bm" class="bm" aria-label="Birthday month"></select><select id="bd" class="bd" aria-label="Birthday day"></select></div><p class="small" style="margin:6px 0 0">Everyone with the link can see it.</p></fieldset>
+          <p id="jerr" role="alert" hidden></p><button class="go">Continue</button></form>
+        <div id="clash" hidden><p id="ctext"></p><button id="cyes"></button></div>
+        <div id="known" hidden><p class="small">Been here before? Tap your name.</p><div class="row" id="klist"></div></div>
+      </div>
+      <div id="mine" hidden>
+        <div id="mehead"><h2 id="hello"></h2><button id="switch" style="flex:none;padding:4px 12px;font-size:15px">Not you?</button></div>
+        <div id="brush" role="group" aria-label="Answer to mark"><button data-v="y" aria-pressed="true">✓ Free</button><button data-v="m" aria-pressed="false">? Maybe</button><button data-v="n" aria-pressed="false">✕ Busy</button></div>
+        <p class="small" style="margin:0">Pick an answer, then tap your days. Tap again to clear. With a mouse, you can drag.</p>
+        <div class="row" id="fill"><button data-f="all">Every day</button><button data-f="wk">Weekdays</button><button data-f="we">Weekends</button><button data-f="rest">The rest</button><button id="undo" disabled>Undo</button></div>
+        <p id="save" class="small" role="status"></p>
+      </div>
+      <p id="bdays" style="margin:14px 0 0;font-weight:600" hidden></p>
+      <div id="cal"></div>
+      <div id="rm" style="margin-top:18px" hidden><fieldset style="max-width:460px;margin-bottom:16px"><legend>Your birthday (optional)</legend><div class="two"><select id="em" class="bm" aria-label="Your birthday month"></select><select id="ed" class="bd" aria-label="Your birthday day"></select></div><p id="bsave" class="small" role="status" style="margin:6px 0 0">Everyone with the link can see it.</p></fieldset><button id="remove" style="font-size:15px">Remove me from this event</button></div>
+    </div>
+    <div class="card">
+      <h2 id="count"></h2>
+      <p class="small" id="whohelp" hidden>Tap a name to leave them out of the count.</p>
+      <div class="row" id="who"></div>
+      <h2>Best days</h2>
+      <p id="none">Days show up here once someone marks when they're free.</p>
+      <ol id="best"></ol>
+      <button id="more" hidden></button>
+    </div>
+  </div>
+</section>
+</main>
+<script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js" integrity="sha384-x/Q9a1/oiBraMvfi4OiwWB6magWUVbgXQlkWwpEoxeiILzwqe2oaGOQrllDnZUVP" crossorigin="anonymous"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=(s,o={weekday:'short',day:'numeric',month:'short'})=>day(s).toLocaleDateString('en-GB',o);
+const LABEL={'':'',d:'daytime',e:'evening'}, WORD={y:'free',m:'maybe',n:'busy'}, MARK={y:'✓',m:'?',n:'✕'};
+const slotName=k=>fmt(k.slice(0,10))+(k[10]?', '+LABEL[k[10]]:'');
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+// The same name always gives the same key, so a friend can come back on another phone.
+const keyOf=n=>'p'+[...n.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()].map(c=>c.codePointAt(0).toString(36)).join('_');
+/* ---------- storage ----------
+   Answers live on public Nostr relays (free, no accounts). The code in the link is the only key: it signs
+   and encrypts everything, so relays see scrambled text. Each person is one record; the newest one wins. */
+const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://offchain.pub','wss://nostr.mom'];
+const sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const rooms=new Map();
+function room(rid){
+  if(rooms.has(rid))return rooms.get(rid);
+  for(const[k,o]of rooms)setTimeout(()=>{if(k!==id){o.close();rooms.delete(k)}},10000);
+  const docs=new Map(),oks=new Map(),relays=RELAYS.map(url=>({url,has:new Map(),q:Promise.resolve(),done:false,synced:false,wait:3000}));
+  let sk,pk,aes,closed=false,queue=Promise.resolve(),settle;
+  const settled=new Promise(f=>settle=f);
+  const keys=(async()=>{sk=await sha('which-day sign '+rid);aes=await crypto.subtle.importKey('raw',await sha('which-day lock '+rid),'AES-GCM',false,['encrypt','decrypt']);pk=NostrTools.getPublicKey(sk)})();
+  async function take(r,raw){
+    try{const b=Uint8Array.from(atob(raw.content),c=>c.charCodeAt(0));
+      const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},aes,b.slice(12))));
+      r.has.set(d.k,Math.max(d.t,r.has.get(d.k)||0));if(!(docs.get(d.k)?.t>=d.t))docs.set(d.k,{...d,raw})}catch{}
+  }
+  const done=r=>{r.done=true;if(relays.every(x=>x.done))settle()};
+  // Copy across anything a relay is missing, so losing one relay loses nothing.
+  async function heal(r){for(const d of [...docs.values()])if((r.has.get(d.k)||0)<d.t&&r.ws.readyState===1){r.ws.send(JSON.stringify(['EVENT',d.raw]));r.has.set(d.k,d.t);await new Promise(f=>setTimeout(f,300))}}
+  function connect(r){
+    if(closed||r.ws&&r.ws.readyState<2)return;clearTimeout(r.timer);
+    const ws=r.ws=new WebSocket(r.url);
+    ws.onopen=()=>ws.send(JSON.stringify(['REQ','a',{kinds:[30078],authors:[pk]}]));
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+      if(m[0]==='EVENT')r.q=r.q.then(()=>take(r,m[2]));
+      if(m[0]==='EOSE')r.q=r.q.then(()=>{r.synced=true;r.wait=3000;done(r);setTimeout(settle,2000);setTimeout(()=>heal(r),4000)});
+      if(m[0]==='CLOSED')done(r);
+      if(m[0]==='OK')oks.get(m[1])?.(r,m[2],m[3])};
+    ws.onclose=()=>{if(r.ws!==ws)return;r.synced=false;done(r);if(!closed){r.timer=setTimeout(()=>connect(r),r.wait);r.wait=Math.min(r.wait*2,60000)}};
+  }
+  keys.then(()=>relays.forEach(connect));setTimeout(settle,9000);
+  async function send(k,v){
+    const up=relays.filter(r=>r.ws?.readyState===1);if(!up.length)throw Error('offline');
+    const t=Math.max(Math.floor(Date.now()/1000),(docs.get(k)?.t||0)+1),iv=crypto.getRandomValues(new Uint8Array(12));
+    const box=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify({t,k,v}))));
+    const end=k==='event'?v.end:docs.get('event').v.end,expiry=Math.floor(plus(day(end),90)/1000);
+    const raw=NostrTools.finalizeEvent({kind:30078,created_at:t,tags:[['d',hex(await sha(rid+' '+k))],['expiration',String(expiry)]],content:btoa(String.fromCharCode(...iv,...box))},sk);
+    await new Promise((yes,no)=>{let bad=0;const stop=setTimeout(()=>no(Error('timeout')),8000);
+      oks.set(raw.id,(r,ok,why)=>{if(ok){r.has.set(k,t);clearTimeout(stop);yes()}else{console.info(r.url,why);if(++bad===up.length){clearTimeout(stop);no(Error(why))}}});
+      up.forEach(r=>r.ws.send(JSON.stringify(['EVENT',raw])))});
+    if(!(docs.get(k)?.t>=t))docs.set(k,{t,k,v,raw});
+  }
+  const o={docs,relays,
+    ready:async()=>{await keys;await settled;if(!relays.some(r=>r.synced))throw Error('offline')},
+    // One write at a time, each built on the newest copy.
+    write:(k,change)=>{const p=queue.then(async()=>{await o.ready();const old=docs.get(k)?.v;await send(k,change(old&&!old.gone?old:{}))});queue=p.catch(()=>{});return p},
+    wake:()=>relays.forEach(connect),close:()=>{closed=true;relays.forEach(r=>{clearTimeout(r.timer);r.ws?.close()})}};
+  rooms.set(rid,o);return o;
+}
+const drop=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null));
+const clean=p=>({name:String(p.name).slice(0,30),...(p.bday?{bday:String(p.bday)}:{}),days:Object.fromEntries(Object.entries(p.days||{}).filter(([,v])=>/^[ymn]$/.test(v)))});
+async function api(path,method='GET',body){
+  const[rid,,k,sub]=path.split('/'),o=room(rid);
+  if(method==='GET'){
+    await o.ready();const e=o.docs.get('event')?.v;if(!e)return null;
+    if(k){const p=o.docs.get(k)?.v;return p&&!p.gone?clean(p):null}
+    return{...e,title:String(e.title).slice(0,80),final:o.docs.get('final')?.v.final||null,people:Object.fromEntries([...o.docs].filter(([k,d])=>k[0]==='p'&&!d.v.gone&&d.v.name).sort(([a],[b])=>a<b?-1:1).map(([k,d])=>[k,clean(d.v)]))};
+  }
+  if(!k)return method==='PUT'?o.write('event',()=>body):o.write('final',()=>body);
+  if(method==='DELETE')return o.write(k,()=>({gone:true}));
+  return o.write(k,old=>sub?{...old,days:drop({...old.days,...body})}:drop({...old,...body}));
+}
+let id=null,ev=null,me=null,brush='y',pending={},sending={},undo=[],off=new Set(),all=false,writes=0,timer=0,pollT=0,raw='',mode='day',paint=null,lastPointer='',armed=0;
+
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const people=()=>Object.entries(ev?.people||{}).filter(([,p])=>p&&typeof p.name==='string').map(([k,p])=>({k,name:p.name,bday:/^\d\d-\d\d$/.test(p.bday)?p.bday:'',days:k===me?{...p.days,...sending,...pending}:p.days||{}})).sort((a,b)=>a.name.localeCompare(b.name));
+const slots=()=>{const a=[];for(let d=day(ev.start),e=day(ev.end),n=0;d<=e&&n<100;d=plus(d,1),n++)for(const s of ev.mode==='half'?['d','e']:[''])a.push(iso(d)+s);return a};
+const open_=k=>k.slice(0,10)>=iso(new Date());
+
+/* ---------- birthdays: month and day only, stored as MM-DD ---------- */
+const bfmt=b=>fmt('2024-'+b,{day:'numeric',month:'long'});
+for(const m of document.querySelectorAll('.bm'))m.append(new Option('Month',''),...Array.from({length:12},(_,i)=>new Option(fmt('2024-'+pad(i+1)+'-01',{month:'long'}),pad(i+1))));
+function days(m,d){const keep=d.value,n=m.value?new Date(2024,+m.value,0).getDate():31;d.replaceChildren(new Option('Day',''),...Array.from({length:n},(_,i)=>new Option(i+1,pad(i+1))));d.value=+keep<=n?keep:''}
+for(const[m,d]of[['bm','bd'],['em','ed']]){$(m).addEventListener('change',()=>days($(m),$(d)));days($(m),$(d))}
+const readB=(m,d)=>$(m).value&&$(d).value?$(m).value+'-'+$(d).value:$(m).value||$(d).value?undefined:null;
+function showB(b){$('em').value=b?b.slice(0,2):'';days($('em'),$('ed'));$('ed').value=b?b.slice(3):'';$('bsave').textContent='Everyone with the link can see it.'}
+async function saveB(){
+  const b=readB('em','ed'),k=me,e=ev,eid=id;if(b===undefined)return $('bsave').textContent='Pick both a month and a day.';
+  $('bsave').textContent='Saving…';writes++;
+  try{await api(eid+'/people/'+k,'PATCH',{bday:b});e.people[k]={...e.people[k],bday:b};if(k===me){$('bsave').textContent=b?'Birthday saved':'Birthday removed';render()}}
+  catch{$('bsave').textContent="Couldn't save your birthday. Try again."}
+  writes++;raw='';
+}
+$('em').addEventListener('change',saveB);$('ed').addEventListener('change',saveB);
+
+/* ---------- home ---------- */
+function span(n){const t=new Date();$('from').value=iso(t);$('to').value=iso(plus(t,n-1));marks()}
+function marks(){for(const b of $('spans').children){const t=new Date();b.setAttribute('aria-pressed',$('from').value===iso(t)&&$('to').value===iso(plus(t,b.dataset.n-1)))}}
+$('spans').onclick=e=>e.target.dataset.n&&span(+e.target.dataset.n);
+$('from').onchange=$('to').onchange=marks;
+$('modes').onclick=e=>{if(!e.target.dataset.m)return;mode=e.target.dataset.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===mode)};
+$('make').onsubmit=async e=>{
+  e.preventDefault();const title=$('title').value.trim(),start=$('from').value,end=$('to').value;
+  const n=Math.round((day(end)-day(start))/864e5)+1;
+  const bad=!title?'Give your event a name.':n<1?'The end date is before the start date.':n>92?'Pick 92 days or fewer.':end<iso(new Date())?'Those dates have passed.':'';
+  $('err').textContent=bad;$('err').hidden=!bad;if(bad)return;
+  const b=$('make').querySelector('.go');b.disabled=true;
+  const nid=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+  try{await api(nid,'PUT',{title,start,end,mode,created:Date.now()});$('title').value='';location.hash=nid}
+  catch{$('err').textContent="Couldn't create the event. Check your connection and try again.";$('err').hidden=false}
+  b.disabled=false;
+};
+function remember(){const r=store.get('wd-events',[]).filter(x=>x.id!==id);r.unshift({id,title:ev.title});store.set('wd-events',r.slice(0,12))}
+
+/* ---------- routing and loading ---------- */
+function route(){
+  flush();clearTimeout(pollT);
+  id=location.hash.slice(1)||null;ev=null;me=null;raw='';undo=[];off=new Set();all=false;
+  $('home').hidden=!!id;$('event').hidden=true;$('new').hidden=!id;$('linkbox').hidden=true;$('name').value=$('bm').value=$('bd').value='';$('jerr').hidden=true;$('clash').hidden=true;say('');
+  document.title='Which day';
+  if(!window.NostrTools){$('home').hidden=true;return say("The page didn't load fully. Check your connection and reload.")}
+  if(!id){const r=store.get('wd-events',[]);$('recent').hidden=!r.length;$('rlist').replaceChildren(...r.map(x=>el('a',{href:'#'+x.id,textContent:x.title})));return}
+  if(!/^[a-z0-9]{24}$/.test(id))return say("This link isn't right. Ask your friend to send it again.");
+  say('Loading the event…');poll();
+}
+async function poll(){
+  clearTimeout(pollT);const mine=id,w=writes;
+  try{
+    const d=await api(id);if(mine!==id)return;
+    if(!d||!isDate(d.start)||!isDate(d.end)){if(!ev)return say("This event doesn't exist. Ask your friend to send the link again.")}
+    else if(w===writes){const j=JSON.stringify(d);if(j!==raw){raw=j;const first=!ev;ev=d;if(first)start();render()}}
+    if(ev)say('');
+  }catch{if(mine===id)say(ev?"Can't reach the server. Trying again…":"Couldn't load the event. Trying again…")}
+  if(mine===id&&id&&!document.hidden)pollT=setTimeout(poll,1000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(id&&window.NostrTools){room(id).wake();poll()}});
+addEventListener('pagehide',()=>flush());
+addEventListener('hashchange',route);
+
+/* ---------- event ---------- */
+function start(){
+  remember();document.title=ev.title;$('event').hidden=false;
+  const k=store.get('wd-me-'+id,null);if(k&&ev.people?.[k]){me=k;pending=store.get(draft(),{});if(Object.keys(pending).length)timer=setTimeout(flush,500);showB(people().find(p=>p.k===k)?.bday)}
+  const cal=$('cal'),t=slots(),dates=[...new Set(t.map(k=>k.slice(0,10)))];cal.replaceChildren();cal.className=ev.mode==='half'?'half':'';
+  let month='',grid;
+  for(const s of dates){
+    const d=day(s);
+    if(s.slice(0,7)!==month){month=s.slice(0,7);grid=el('div',{className:'grid'});
+      for(let i=0;i<7;i++)grid.append(el('div',{className:'wd',textContent:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]}));
+      for(let i=0;i<d.getDay();i++)grid.append(el('i'));
+      cal.append(el('div',{className:'month'},el('h3',{textContent:fmt(s,{month:'long',year:'numeric'})}),grid))}
+    const c=el('div',{className:'day'+(open_(s)?'':' past')});
+    if(ev.mode==='half')c.append(el('b',{textContent:d.getDate()}));
+    for(const k of t.filter(k=>k.startsWith(s))){const b=el('button',{className:'slot',type:'button'},el('b'),el('span'));b.dataset.k=k;c.append(b)}
+    grid.append(c)}
+}
+function render(){
+  const ps=people(),mine=ps.find(p=>p.k===me);if(me&&!mine)me=null;
+  const on=ps.filter(p=>!off.has(p.k));
+  $('etitle').textContent=ev.title;$('edates').textContent=fmt(ev.start)+' to '+fmt(ev.end)+' '+ev.end.slice(0,4);
+  $('join').hidden=!!me;$('mine').hidden=$('rm').hidden=!me;
+  if(mine)$('hello').textContent=mine.name+', when are you free?';
+  $('known').hidden=!ps.length;$('klist').replaceChildren(...ps.map(p=>el('button',{type:'button',textContent:p.name,onclick:()=>be(p.k)})));
+  $('undo').disabled=!undo.length;
+  const dates=slots().map(k=>k.slice(0,10)),bd=ps.filter(p=>p.bday).map(p=>({n:p.name,d:dates.find(s=>s.slice(5)===p.bday)})).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d));
+  $('bdays').hidden=!bd.length;$('bdays').textContent=(bd.length>1?'Birthdays: ':'Birthday: ')+bd.map(x=>x.n+', '+fmt(x.d)).join(' · ');
+  const tally=k=>{const r={k,y:[],m:[],n:[]};for(const p of on)r[p.days[k]]?.push(p.name);return r};
+  const rows=slots().map(tally),by=Object.fromEntries(rows.map(r=>[r.k,r]));
+  for(const b of document.querySelectorAll('.slot')){
+    const k=b.dataset.k,v=mine?.days[k],n=by[k].y.length,half=k[10];
+    if(v)b.dataset.v=v;else delete b.dataset.v;
+    b.disabled=!me||!open_(k);
+    b.children[0].textContent=(half?{d:'Day',e:'Eve'}[half]:+k.slice(8))+(v?' '+MARK[v]:'');
+    b.children[0].style.fontSize=half?'13px':'';
+    b.children[1].textContent=n?n+' free':'';
+    b.setAttribute('aria-label',slotName(k)+', you: '+(WORD[v]||'no answer')+', '+n+' free');
+  }
+  $('count').textContent=ps.length?ps.length+(ps.length===1?' person has':' people have')+' joined':'Nobody has joined yet';
+  $('whohelp').hidden=ps.length<2;
+  $('who').replaceChildren(...ps.map(p=>{const b=el('button',{type:'button',textContent:p.name+(p.bday?', birthday '+bfmt(p.bday):'')+(Object.values(p.days).some(Boolean)?'':' (no answer yet)'),onclick:()=>{off.has(p.k)?off.delete(p.k):off.add(p.k);render()}});b.setAttribute('aria-pressed',!off.has(p.k));return b}));
+  const best=rows.filter(r=>open_(r.k)&&(r.y.length||r.m.length)).sort((a,b)=>b.y.length-a.y.length||b.m.length-a.m.length||a.n.length-b.n.length||a.k.localeCompare(b.k));
+  $('none').hidden=!!best.length;
+  $('best').replaceChildren(...(all?best:best.slice(0,5)).map(r=>{
+    const bar=el('div',{className:'bar'});for(const v of 'ymn'){const i=el('i');i.dataset.v=v;i.style.width=r[v].length/on.length*100+'%';bar.append(i)}
+    const pick=el('button',{type:'button',textContent:ev.final===r.k?'Picked':'Pick',onclick:()=>final(r.k)});pick.setAttribute('aria-label','Pick '+slotName(r.k));
+    return el('li',{},el('div',{className:'h'},el('span',{textContent:slotName(r.k)}),pick),
+      el('div',{textContent:r.y.length===on.length&&on.length>1?'Everyone is free':r.y.length+' of '+on.length+' free'}),bar,
+      ...[['y','Free'],['m','Maybe'],['n','Busy']].filter(([v])=>r[v].length).map(([v,w])=>el('p',{textContent:w+': '+r[v].join(', ')})))}));
+  $('more').hidden=best.length<=5;$('more').textContent=all?'Show fewer':'Show all '+best.length;
+  const f=typeof ev.final==='string'&&isDate(ev.final.slice(0,10))?ev.final:'';$('final').hidden=!f;
+  if(f){$('ftext').textContent="It's on: "+slotName(f);const a=f.slice(0,10).replaceAll('-',''),z=iso(plus(day(f.slice(0,10)),1)).replaceAll('-','');
+    $('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.title)+'&dates='+a+'/'+z}
+}
+async function final(k){const old=ev.final;writes++;ev.final=k;raw='';render();try{await api(id,'PATCH',{final:k})}catch{ev.final=old;render();say("Couldn't save the picked day. Try again.")}writes++}
+$('unlock').onclick=()=>final(null);
+$('more').onclick=()=>{all=!all;render()};
+
+/* ---------- who am I ---------- */
+function be(k){flush();me=k;undo=[];store.set('wd-me-'+id,k);$('clash').hidden=true;$('save').textContent='';showB(people().find(p=>p.k===k)?.bday);render()}
+$('jform').onsubmit=async e=>{
+  e.preventDefault();const name=$('name').value.trim().replace(/\s+/g,' ');if(!name)return;const k=keyOf(name),bday=readB('bm','bd');
+  $('jerr').textContent='Pick both a month and a day, or leave both empty.';$('jerr').hidden=bday!==undefined;if(bday===undefined)return;
+  const b=$('jform').querySelector('button');b.disabled=true;
+  try{
+    const got=await api(id+'/people/'+k);
+    if(got){ev.people={...ev.people,[k]:got};$('ctext').textContent=got.name+' has already joined. If that is someone else, add an initial to your name.';$('cyes').textContent="I'm that "+got.name;$('cyes').onclick=()=>be(k);$('clash').hidden=false}
+    else{writes++;await api(id+'/people/'+k,'PATCH',bday?{name,bday}:{name});writes++;ev.people={...ev.people,[k]:bday?{name,bday}:{name}};raw='';be(k)}
+    say('');
+  }catch{say("Couldn't join. Check your connection and try again.")}
+  b.disabled=false;
+};
+$('switch').onclick=()=>{flush();me=null;undo=[];$('name').value='';store.set('wd-me-'+id,null);render();$('name').focus()};
+$('remove').onclick=async()=>{
+  const b=$('remove');if(Date.now()-armed>5000){armed=Date.now();b.textContent='Tap again to delete your answers';setTimeout(()=>b.textContent='Remove me from this event',5000);return}
+  armed=0;const k=me;clearTimeout(timer);pending={};writes++;
+  try{await api(id+'/people/'+k,'DELETE');delete ev.people[k];raw='';me=null;store.set('wd-me-'+id,null);render()}catch{say("Couldn't remove you. Try again.")}writes++;
+};
+
+/* ---------- marking days ---------- */
+function put(ch,rec=true){
+  const p=people().find(p=>p.k===me);if(!p)return;const old={};
+  for(const k in ch)if((p.days[k]||null)!==ch[k])old[k]=p.days[k]||null;
+  if(!Object.keys(old).length)return;
+  if(rec){if(paint?.old)for(const k in old)paint.old[k]??=old[k];else{undo.push(old);if(paint)paint.old=old}}
+  for(const k in old)pending[k]=ch[k];
+  $('save').textContent='Saving…';render();clearTimeout(timer);timer=setTimeout(flush,900);store.set(draft(),{...sending,...pending});
+}
+const draft=()=>'wd-draft-'+id+me;
+async function flush(){
+  clearTimeout(timer);if(!me||!ev||!Object.keys(pending).length)return;
+  if(Object.keys(sending).length){timer=setTimeout(flush,300);return}
+  const batch=pending,who=me,eid=id,e=ev;pending={};sending=batch;writes++;
+  try{await api(eid+'/people/'+who+'/days','PATCH',batch);
+    const p=e.people?.[who];if(p){p.days={...p.days};for(const k in batch)batch[k]?p.days[k]=batch[k]:delete p.days[k]}
+    if(eid===id&&who===me){$('save').textContent=Object.keys(pending).length?'Saving…':'Saved';store.set(draft(),{...pending})}}
+  catch{if(eid===id&&who===me){pending={...batch,...pending};$('save').textContent="Not saved yet. Trying again…";timer=setTimeout(flush,4000)}}
+  sending={};writes++;raw='';
+}
+$('brush').onclick=e=>{const v=e.target.dataset.v;if(!v)return;brush=v;for(const b of $('brush').children)b.setAttribute('aria-pressed',b.dataset.v===v)};
+$('fill').onclick=e=>{const f=e.target.dataset.f;if(!f)return;const p=people().find(p=>p.k===me),ch={};
+  for(const k of slots()){const w=day(k.slice(0,10)).getDay()%6===0;if(open_(k)&&(f==='all'||f==='we'&&w||f==='wk'&&!w||f==='rest'&&!p.days[k]))ch[k]=brush}put(ch)};
+$('undo').onclick=()=>{const u=undo.pop();if(u){put(u,false);render()}};
+const hit=b=>{const k=b.dataset.k,p=people().find(p=>p.k===me);return p?.days[k]===brush?null:brush};
+$('cal').addEventListener('pointerdown',e=>{lastPointer=e.pointerType;const b=e.target.closest('.slot');if(e.pointerType!=='mouse'||e.button||!b||b.disabled)return;paint={v:hit(b),from:b.dataset.k};put({[b.dataset.k]:paint.v})});
+$('cal').addEventListener('pointerover',e=>{const b=e.target.closest('.slot');if(!paint||!b||b.disabled)return;const[a,z]=[paint.from,b.dataset.k].sort(),half=paint.from.slice(10);put(Object.fromEntries(slots().filter(k=>k>=a.slice(0,10)&&k.slice(0,10)<=z.slice(0,10)&&k.slice(10)===half).map(k=>[k,paint.v])))});
+for(const t of['pointerup','pointercancel','blur'])addEventListener(t,()=>paint=null);
+$('cal').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b&&!b.disabled&&(e.detail===0||lastPointer!=='mouse'))put({[b.dataset.k]:hit(b)})});
+
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Link copied';setTimeout(()=>$('copy').textContent='Copy link for friends',2000)}catch{$('linkbox').hidden=false;$('link').value=location.href;$('link').select()}};
+span(28);route();
+}
+</script>
+</body>
+</html>
